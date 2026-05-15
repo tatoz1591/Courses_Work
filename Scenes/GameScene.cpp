@@ -1,11 +1,14 @@
-#include "GameScene.h"
+﻿#include "GameScene.h"
 
 GameScene::GameScene()
 {
     settingsTexture.loadFromFile("assets/images/setting-sign.png");
     settingsBtn.setTexture(settingsTexture);
     settingsBtn.setPosition(35, 35);
-    settingsBtn.setScale(0.035f, 0.035f);
+    // ⬆️ УВЕЛИЧЕНА ВИДИМОСТЬ: было 0.035f, теперь 0.15f!
+    // Если хочешь сделать её ещё больше/меньше, меняй это число
+    // Например: 0.20f - ещё больше, 0.10f - меньше
+    settingsBtn.setScale(0.15f, 0.15f);
 }
 
 void GameScene::handleEvent(sf::Event& event, sf::RenderWindow& window, int& state)
@@ -30,7 +33,7 @@ void GameScene::update(sf::RenderWindow& window)
 
 void GameScene::draw(sf::RenderWindow& window)
 {
-    // ===== ��������� =====
+    // ===== ПОДСВЕТКА ПРИ НАВЕДЕНИИ =====
     if (isSettingsHovered)
     {
         sf::RectangleShape highlight(sf::Vector2f(

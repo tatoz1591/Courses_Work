@@ -91,11 +91,6 @@ void Player::update(float dt, const std::vector<Platform>& platforms)
 
     sf::FloatRect playerBounds = sprite.getGlobalBounds();
 
-    // Для правильного позиционирования нужна половина высоты спрайта
-    // с учетом масштаба (так как origin внизу по центру)
-    sf::Vector2u playerSize = walk[frame].getSize();
-    float playerHeight = playerSize.y * sprite.getScale().y;
-
     for (const auto& p : platforms)
     {
         sf::FloatRect platBounds = p.getBounds();
@@ -103,16 +98,14 @@ void Player::update(float dt, const std::vector<Platform>& platforms)
         if (playerBounds.intersects(platBounds))
         {
             // ✅ ПРИЗЕМЛЕНИЕ СВЕРХУ: котик падал вниз на платформу
-            // Проверяем, что предыдущая позиция была выше платформы
             if (velocityY > 0)
             {
-                // Проверяем, что котик приходит именно сверху
-                // (предыдущая Y была выше платформы)
+                // Проверяем что котик приходит сверху
                 float prevY = posY - velocityY * dt;
-                if (prevY <= platBounds.top + 5.f)  // небольшой допуск для корректности
+                if (prevY + 5.f <= platBounds.top)  // Был выше платформы ДО коллизии
                 {
-                    // 🎯 ПРАВИЛЬНАЯ ПОЗИЦИЯ: котик стоит ровно на платформе
-                    // Поскольку origin внизу спрайта, то posY = верх платформы
+                    // 🎯 ПРАВИЛЬНАЯ ПОЗИЦИЯ на платформе
+                    // Поскольку origin внизу спрайта, posY устанавливаем на верх платформы
                     posY = platBounds.top;
 
                     velocityY = 0.f;
@@ -120,8 +113,39 @@ void Player::update(float dt, const std::vector<Platform>& platforms)
 
                     sprite.setPosition(posX, posY);
                     playerBounds = sprite.getGlobalBounds();
+                    continue;
                 }
             }
+
+            // ❌ БОКОВЫЕ КОЛЛИЗИИ - НЕ ПРОХОДИМ СКВОЗЬ ПЛАТФОРМУ
+
+            // Вычисляем перекрытие с каждой стороны
+            float overlapLeft = playerBounds.left + playerBounds.width - platBounds.left;
+            float overlapRight = platBounds.left + platBounds.width - playerBounds.left;
+            float overlapTop = playerBounds.top + playerBounds.height - platBounds.top;
+            float overlapBottom = platBounds.top + platBounds.height - playerBounds.top;
+
+            // Находим минимальное перекрытие - туда и толкаем котика
+            float minOverlap = std::min({ overlapLeft, overlapRight, overlapTop, overlapBottom });
+
+            // ➡️ БОКОВАЯ КОЛЛИЗИЯ СПРАВА (платформа справа от котика)
+            if (minOverlap == overlapRight && overlapRight < 50.f)
+            {
+                posX -= overlapRight + 1.f;
+            }
+            // ⬅️ БОКОВАЯ КОЛЛИЗИЯ СЛЕВА (платформа слева от котика)
+            else if (minOverlap == overlapLeft && overlapLeft < 50.f)
+            {
+                posX += overlapLeft + 1.f;
+            }
+            // ⬇️ СТОЛКНОВЕНИЕ СВЕРХУ (котик под платформой)
+            else if (minOverlap == overlapBottom && overlapBottom < 50.f && velocityY < 0)
+            {
+                posY += overlapBottom + 1.f;
+                velocityY = 0.f;
+            }
+
+            sprite.setPosition(posX, posY);
         }
     }
 

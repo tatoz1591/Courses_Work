@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include <SFML/Graphics.hpp>
 #include <vector>
+#include <algorithm>
 #include "../Entity/Platform.h"
 
 class Player
@@ -18,7 +19,7 @@ private:
 
     float velocityY = 0.f;
     float gravity = 950.f;
-    float jumpForce = -450.f;
+    float jumpForce = -550.f;  // ⬆️ УВЕЛИЧЕН ПРЫЖОК! Было -450, теперь -550
 
     bool inAir = false;
     bool right = true;
